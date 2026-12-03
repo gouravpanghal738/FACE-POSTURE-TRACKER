@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="A gentle daily posture, movement and wellbeing tracker.">
+<title>Face & Posture — Daily Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0b1220;--panel:#141f30;--panel2:#1b2940;--text:#f3f6fb;--muted:#aab7c9;--line:#2a3a52;--accent:#8de0c0;--accent2:#b7a6ff;--warn:#ffd58a}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(160deg,#101c2d,#0b1220 55%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 100px}
+header{padding:18px 2px 12px} .eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+h1{font-size:29px;line-height:1.12;margin:8px 0} h2{font-size:19px;margin:0 0 12px} p{margin:7px 0;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 8px 28px #0002}
+.hero{background:linear-gradient(135deg,#1d3542,#202440);border-color:#385064}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pill{font-size:12px;color:var(--accent);background:#8de0c01a;border:1px solid #8de0c044;padding:5px 9px;border-radius:99px;white-space:nowrap}
+.progress{height:9px;background:#29374b;border-radius:99px;overflow:hidden;margin:12px 0 5px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#101a2aee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:5px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{background:transparent;color:var(--muted);border:0;padding:9px 12px;border-radius:12px;font-weight:700}
+.tabs button.active{background:#26374d;color:var(--accent)}
+button,.btn{cursor:pointer;font:inherit}.primary{background:var(--accent);color:#10231f;border:0;border-radius:12px;padding:11px 15px;font-weight:800}.secondary{background:#26374d;color:var(--text);border:1px solid #40516a;border-radius:12px;padding:10px 13px;font-weight:700}
+.exercise{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--line)}.exercise:first-of-type{border-top:0}
+.check{width:24px;height:24px;accent-color:#8de0c0;margin-top:2px;flex-shrink:0}
+.exercise strong{display:block}.small{font-size:13px;color:var(--muted)}.tag{font-size:11px;color:var(--accent2);font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+input,select{width:100%;background:#0e1827;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--text);font:inherit}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel2);padding:12px;border-radius:13px}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}
+.hidden{display:none!important}.note{border-left:3px solid var(--warn);padding:9px 12px;background:#ffd58a10;border-radius:0 10px 10px 0;color:#e9d5ae;font-size:13px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{background:var(--panel2);border-radius:10px;text-align:center;padding:9px 2px;font-size:12px;color:var(--muted)}.day.done{background:#24463f;color:var(--accent)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:18px}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="eyebrow">Small habits • healthy progress</div>
+ <h1>Face & Posture</h1>
+ <p>A gentle daily tracker for posture, movement, sleep and wellbeing.</p>
+</header>
+
+<section id="home">
+ <div class="card hero">
+  <div class="row"><div><div class="tag">Today</div><h2 id="todayLabel">Your daily routine</h2></div><span class="pill" id="streakPill">0 day streak</span></div>
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+  <div class="row"><span class="small" id="progressText">0 of 6 habits completed</span><strong id="percent">0%</strong></div>
+  <p style="margin-top:13px">Consistency beats intensity. Stop any movement that causes pain.</p>
+ </div>
+ <div class="statgrid">
+  <div class="stat"><b id="weekCount">0/7</b><span>Days this week</span></div>
+  <div class="stat"><b id="totalCount">0</b><span>Habits checked</span></div>
+  <div class="stat"><b id="goalCount">8</b><span>Week goal</span></div>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Today's checklist</h2><button class="secondary" onclick="resetToday()">Reset</button></div>
+  <div id="habitList"></div>
+ </div>
+ <div class="card">
+  <h2>Weekly consistency</h2><div class="days" id="weekDays"></div>
+ </div>
+ <div class="note">Important: These habits do not burn cheek fat or reshape your jawbone. At 16–17, facial shape is still developing. This app is for healthy posture and wellbeing—not weight loss or a guaranteed V-shaped jawline.</div>
+</section>
+
+<section id="routine" class="hidden">
+ <div class="card"><h2>Gentle posture routine</h2><p>Do once daily, slowly and comfortably. The routine is optional; don't force your neck or jaw.</p></div>
+ <div class="card">
+  <div class="exercise"><input class="check routineCheck" type="checkbox" data-id="chin"><div><strong>Chin tucks</strong><span class="tag">10 reps • hold 3 seconds</span><p>Look straight ahead. Glide your head gently backwards (like making a small double chin), without tilting up or down. Keep shoulders relaxed.</p></div></div>
+  <div class="exercise"><input class="check routineCheck" type="checkbox" data-id="stretch"><div><strong>Gentle side neck stretch</strong><span class="tag">15 seconds each side</span><p>Keep shoulders down and tilt one ear gently toward the same-side shoulder. No pulling with your hand; stop if uncomfortable.</p></div></div>
+  <div class="exercise"><input class="check routineCheck" type="checkbox" data-id="posture"><div><strong>Posture reset</strong><span class="tag">5 slow breaths</span><p>Stand or sit comfortably, shoulders relaxed, head balanced over your shoulders. Don't push your chin forward.</p></div></div>
+  <div class="exercise"><input class="check routineCheck" type="checkbox" data-id="jaw"><div><strong>Jaw relaxation</strong><span class="tag">30 seconds</span><p>Let your lips rest together and keep teeth slightly apart. Avoid clenching, hard chewing or jaw trainers.</p></div></div>
+ </div>
+ <div class="note">No “mewing” force, resistance chewing, jawline devices or repeated hard jaw exercises. If you have jaw clicking, locking, headaches or neck pain, stop and ask a healthcare professional.</div>
+</section>
+
+<section id="goals" class="hidden">
+ <div class="card"><h2>Your goals</h2><p>Set goals around habits you can control—not face measurements or weight.</p>
+  <label for="weeklyGoal">Weekly consistency goal (days)</label><input id="weeklyGoal" type="number" min="1" max="7" value="5">
+  <label for="walkGoal">Daily walking goal (minutes)</label><input id="walkGoal" type="number" min="0" max="180" value="30">
+  <label for="sleepGoal">Sleep target (hours)</label><input id="sleepGoal" type="number" min="7" max="12" value="9">
+  <button class="primary" style="margin-top:14px" onclick="saveGoals()">Save goals</button>
+ </div>
+ <div class="card"><h2>Progress principles</h2><ul class="small"><li>Check consistency weekly, not your face daily.</li><li>Take optional photos no more than once every 4 weeks, same lighting and distance.</li><li>Keep eating regular balanced meals; don't diet or skip meals to change your face.</li><li>Ask a trusted adult or clinician if facial swelling is sudden, painful or one-sided.</li></ul></div>
+</section>
+
+<section id="history" class="hidden">
+ <div class="card"><h2>Progress history</h2><p>Your check-ins are saved on this device.</p><div id="historyList"></div></div>
+ <div class="card"><h2>Data controls</h2><button class="secondary" onclick="exportData()">Export my data</button> <button class="secondary" onclick="clearData()">Erase all data</button><p class="small">Your tracker data stays in this browser on this device. Export a backup before clearing browser data.</p></div>
+</section>
+<footer>Face & Posture • A wellbeing habit tracker, not medical advice.</footer>
+</main>
+<nav class="tabs">
+ <button class="active" data-tab="home">Today</button><button data-tab="routine">Routine</button><button data-tab="goals">Goals</button><button data-tab="history">History</button>
+</nav>
+<script>
+const KEY='facePostureTrackerV1';
+const habits=[
+ ['posture','Posture reset','5 calm breaths'],
+ ['walk','Daily walk','Your comfortable walking routine'],
+ ['water','Drink water regularly','Stay comfortably hydrated'],
+ ['food','Balanced meals','Eat regular meals; no restrictive dieting'],
+ ['sleep','Enough sleep','Aim for your age-appropriate sleep target'],
+ ['routine','Gentle posture routine','Complete only if comfortable']
+];
+let data=JSON.parse(localStorage.getItem(KEY)||'{}');
+function today(){return new Date().toLocaleDateString('en-CA')}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function dayData(d=today()){return data.days?.[d]||{}}
+function setHabit(id,val){data.days=data.days||{};data.days[today()]=dayData();data.days[today()][id]=val;save()}
+function resetToday(){if(!confirm("Clear today's check-ins?"))return;data.days[today()]={};save()}
+function render(){
+ const d=dayData(), count=habits.filter(h=>d[h[0]]).length, pct=Math.round(count/habits.length*100);
+ document.getElementById('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+ document.getElementById('progressBar').style.width=pct+'%';document.getElementById('progressText').textContent=count+' of '+habits.length+' habits completed';document.getElementById('percent').textContent=pct+'%';
+ document.getElementById('habitList').innerHTML=habits.map(h=>`<div class="exercise"><input class="check" type="checkbox" ${d[h[0]]?'checked':''} onchange="setHabit('${h[0]}',this.checked)"><div><strong>${h[1]}</strong><span class="small">${h[2]}</span></div></div>`).join('');
+ const days=Object.keys(data.days||{}).sort();let streak=0;for(let i=0;i<365;i++){let x=new Date();x.setDate(x.getDate()-i);let k=x.toLocaleDateString('en-CA');if(Object.values(data.days?.[k]||{}).filter(Boolean).length>=4)streak++;else if(i>0)break;}
+ document.getElementById('streakPill').textContent=streak+' day streak';document.getElementById('totalCount').textContent=days.reduce((s,k)=>s+Object.values(data.days[k]).filter(Boolean).length,0);
+ let week=[];for(let i=6;i>=0;i--){let x=new Date();x.setDate(x.getDate()-i);let k=x.toLocaleDateString('en-CA');week.push({k,ok:Object.values(data.days?.[k]||{}).filter(Boolean).length>=4,label:x.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2)});}
+ document.getElementById('weekDays').innerHTML=week.map(x=>`<div class="day ${x.ok?'done':''}">${x.label}<br>${x.ok?'✓':'·'}</div>`).join('');
+ document.getElementById('weekCount').textContent=week.filter(x=>x.ok).length+'/7';document.getElementById('goalCount').textContent=data.goals?.weekly||5;
+ document.querySelectorAll('.routineCheck').forEach(c=>c.checked=!!(data.days?.[today()]?.['ex_'+c.dataset.id]));
+ document.getElementById('historyList').innerHTML=days.length?days.sort().reverse().slice(0,30).map(k=>`<div class="exercise"><div><strong>${new Date(k+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</strong><span class="small">${Object.values(data.days[k]).filter(Boolean).length} check-ins</span></div></div>`).join(''):'<p>No check-ins yet. Start with today.</p>';
+ if(data.goals){weeklyGoal.value=data.goals.weekly;walkGoal.value=data.goals.walk;sleepGoal.value=data.goals.sleep}
+}
+document.querySelectorAll('.routineCheck').forEach(c=>c.addEventListener('change',()=>{setHabit('ex_'+c.dataset.id,c.checked)}));
+function saveGoals(){data.goals={weekly:Math.max(1,Math.min(7,+weeklyGoal.value||5)),walk:Math.max(0,+walkGoal.value||30),sleep:Math.max(7,Math.min(12,+sleepGoal.value||9))};save();alert('Goals saved.')}
+function exportData(){let a=document.createElement('a'),b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='face-posture-progress.json';a.click();URL.revokeObjectURL(a.href)}
+function clearData(){if(confirm('Permanently erase all tracker data on this device?')){data={};save()}}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));['home','routine','goals','history'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));}));
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
